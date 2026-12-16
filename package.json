@@ -1,0 +1,12 @@
+{
+  "name": "annual-dinner-lucky-draw",
+  "version": "1.0.0",
+  "description": "年度晚宴抽獎系統（Node.js，零外部套件依賴）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

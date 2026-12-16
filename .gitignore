@@ -1,0 +1,23 @@
+# 本機執行設定
+.env
+.env.*
+!.env.example
+
+# 匯入檔名紀錄
+.import-meta.json
+
+# 本機執行資料（首次啟動會從 sample/ 補回）
+/guests.json
+/prizes.json
+/results.json
+/info.json
+
+# 工具產生的檔案
+.github/modernize/
+node_modules/
+npm-debug.log*
+*.tmp
+
+# 作業系統檔案
+.DS_Store
+Thumbs.db
