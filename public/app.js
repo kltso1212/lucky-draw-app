@@ -682,16 +682,25 @@
     const dataModalOpen = !els.dataModal.classList.contains('hidden');
     const drawerOpen = !els.drawer.classList.contains('hidden');
     if (modalOpen || dataModalOpen || drawerOpen) return;
+    if (e.repeat) return;
 
-    // Spacebar starts draw only when in Ready state (never auto-confirms)
-    if (
-      e.code === 'Space' &&
-      !els.controlsReady.classList.contains('hidden') &&
-      !els.viewStage.classList.contains('hidden') &&
-      !els.btnDraw.disabled
-    ) {
-      e.preventDefault();
-      handleDraw(false);
+    // Spacebar starts a draw when Ready, or confirms / continues when Pending
+    if (e.code === 'Space' && !els.viewStage.classList.contains('hidden')) {
+      if (
+        !els.controlsReady.classList.contains('hidden') &&
+        !els.btnDraw.disabled
+      ) {
+        e.preventDefault();
+        handleDraw(false);
+        return;
+      }
+      if (
+        !els.controlsPending.classList.contains('hidden') &&
+        !els.btnConfirm.disabled
+      ) {
+        e.preventDefault();
+        handleConfirm();
+      }
     }
   });
 
