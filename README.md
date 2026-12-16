@@ -239,6 +239,24 @@ CSV 注意事項：
 4. 最後一份獎品抽出後，畫面顯示「**重抽**」與「**完成**」（須按「完成」才確立最後的得獎者）。
 5. 全部完成後顯示「**抽獎已完成**」，可點擊「**匯出抽獎結果 Excel**」下載完整報表。
 
+## GitHub Pages Demo 版
+
+此專案提供一個純靜態 Demo 版本，部署於 GitHub Pages，方便直接展示抽獎流程：
+
+- URL：`https://kltso1212.github.io/lucky-draw-app/`
+- Demo 只使用 `sample/guests.json`、`sample/prizes.json`、`sample/info.json` 的預設嘉賓與獎品。
+- **不支援** Excel／CSV 匯入與匯出；資料管理視窗只顯示預設資料數量，不提供匯入按鈕。
+- 抽獎結果保存在目前瀏覽器的 `localStorage`，不影響正式資料；可按「重置」或左下角「清除 Demo 資料」重新示範。
+- 推送至 `main` 分支後，`.github/workflows/deploy-pages.yml` 會自動執行 `node scripts/build-demo.js` 並部署 `_site/` 到 GitHub Pages（需在 GitHub Repo 的 Settings → Pages → Source 選擇 **GitHub Actions**）。
+
+本機預覽 Demo：
+
+```bash
+node scripts/build-demo.js
+# 以任何靜態伺服器serve _site/，例如：
+npx serve _site
+```
+
 ## License
 
 本專案採用 [MIT License](LICENSE)。
