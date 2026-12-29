@@ -54,6 +54,13 @@
     btnResetCancel: document.getElementById('btn-reset-cancel'),
     btnResetConfirm: document.getElementById('btn-reset-confirm'),
 
+    btnAbout: document.getElementById('btn-about'),
+    btnAboutFooter: document.getElementById('btn-about-footer'),
+    aboutBackdrop: document.getElementById('about-backdrop'),
+    aboutModal: document.getElementById('about-modal'),
+    btnAboutClose: document.getElementById('btn-about-close'),
+    btnAboutOk: document.getElementById('btn-about-ok'),
+
     btnData: document.getElementById('btn-data'),
     dataBackdrop: document.getElementById('data-backdrop'),
     dataModal: document.getElementById('data-modal'),
@@ -79,6 +86,7 @@
   let soundEnabled = true;
   let audioCtx = null;
   let toastTimer = null;
+  let aboutReturnFocus = null;
 
   function showToast(msg) {
     els.toast.textContent = msg;
@@ -567,6 +575,22 @@
     els.dataModal.classList.add('hidden');
   }
 
+  function openAboutModal() {
+    aboutReturnFocus = document.activeElement;
+    els.aboutBackdrop.classList.remove('hidden');
+    els.aboutModal.classList.remove('hidden');
+    els.btnAboutOk.focus();
+  }
+
+  function closeAboutModal() {
+    els.aboutBackdrop.classList.add('hidden');
+    els.aboutModal.classList.add('hidden');
+    if (aboutReturnFocus && typeof aboutReturnFocus.focus === 'function') {
+      aboutReturnFocus.focus();
+    }
+    aboutReturnFocus = null;
+  }
+
   function setDataButtonsDisabled(disabled) {
     [els.btnImportGuests, els.btnImportPrizes].forEach((btn) => {
       if (btn) btn.disabled = disabled;
@@ -656,6 +680,12 @@
   els.modalBackdrop.addEventListener('click', closeResetModal);
   els.btnResetConfirm.addEventListener('click', handleReset);
 
+  els.btnAbout.addEventListener('click', openAboutModal);
+  els.btnAboutFooter.addEventListener('click', openAboutModal);
+  els.btnAboutClose.addEventListener('click', closeAboutModal);
+  els.btnAboutOk.addEventListener('click', closeAboutModal);
+  els.aboutBackdrop.addEventListener('click', closeAboutModal);
+
   els.btnData.addEventListener('click', openDataModal);
   els.btnDataClose.addEventListener('click', closeDataModal);
   els.dataBackdrop.addEventListener('click', closeDataModal);
@@ -673,11 +703,16 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (!els.aboutModal.classList.contains('hidden')) {
+        closeAboutModal();
+        return;
+      }
       closeDrawer();
       closeResetModal();
       closeDataModal();
       return;
     }
+    if (!els.aboutModal.classList.contains('hidden')) return;
     const modalOpen = !els.resetModal.classList.contains('hidden');
     const dataModalOpen = !els.dataModal.classList.contains('hidden');
     const drawerOpen = !els.drawer.classList.contains('hidden');

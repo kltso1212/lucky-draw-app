@@ -1,6 +1,29 @@
 # 年度晚宴抽獎系統
 
-以 Node.js 開發的年度晚宴抽獎系統，使用 JSON 儲存名單、獎品與抽獎結果，不需要資料庫，也沒有第三方套件依賴。
+以 Node.js 開發的年度晚宴抽獎系統，使用 JSON 儲存名單、獎品與抽獎結果，不需要資料庫。本機版不依賴第三方套件；Vercel 正式版只額外使用 `@vercel/blob` 作雲端資料儲存。
+
+## 網上體驗
+
+👉 **[立即開啟正式版：https://lucky-draw-app-pearl.vercel.app/](https://lucky-draw-app-pearl.vercel.app/)**
+
+- **正式版（Vercel + Vercel Blob 私有雲端儲存）**：<https://lucky-draw-app-pearl.vercel.app/>
+  - 完整支援 Excel／CSV 匯入、結果匯出 Excel，資料由 Vercel Blob 持久保存，不同裝置看到同一份抽獎狀態。
+- **靜態 Demo 版（GitHub Pages + 瀏覽器 localStorage）**：<https://kltso1212.github.io/lucky-draw-app/>
+  - 只使用範例資料、結果保存在目前瀏覽器，不支援匯入匯出，適合展示介面與流程。
+
+兩個版本都不需要安裝，用瀏覽器打開即可使用。
+
+> ⚠️ 正式版是公開網址；任何取得網址的人都可以操作抽獎、重置或匯入資料。如用於非公開活動，請在 Vercel 專案開啟 Deployment Protection／密碼保護，或改為在自己電腦或內網以 `npm start` 架設。
+
+## 遊戲截圖
+
+| 準備抽獎 | 抽出得獎者 |
+| --- | --- |
+| ![準備抽獎](public/screenshots/01-ready.png) | ![抽出得獎者](public/screenshots/02-revealed.png) |
+| **全部獎項完成** | **關於／使用條款視窗** |
+| ![全部獎項完成](public/screenshots/03-completed.png) | ![關於視窗](public/screenshots/04-about.png) |
+
+截圖以本機 Chrome 實際操作擷取（1440×900）；「關於」視窗同時支援手機窄螢幕（約 390px）捲動顯示。
 
 ## 系統需求
 
@@ -39,7 +62,7 @@ cd /path/to/lucky-draw-app
 npm install
 ```
 
-本專案沒有第三方套件，這一步主要是建立 npm 環境與 `package-lock.json`。
+本機使用時不需要任何第三方套件；唯一依賴 `@vercel/blob` 只在部署到 Vercel 時由 `api/gateway.js` 載入。`npm install` 會同時建立 npm 環境、`node_modules/` 與 `package-lock.json`。
 
 ### 3. 啟動伺服器
 
@@ -119,9 +142,14 @@ http://192.168.1.100:3000
 
 ```text
 lucky-draw-app/
-├─ server.js            # HTTP 伺服器與 API
+├─ server.js            # HTTP 伺服器與 API，兼 Vercel 模式資料同步
+├─ api/
+│  └─ gateway.js        # Vercel 單一 Serverless Function 入口
+├─ vercel.json          # Vercel 路由改寫與靜態檔案設定
+├─ .vercelignore        # 避免把本機資料檔帶上 Vercel
 ├─ xlsx-lite.js         # Excel 讀寫工具
 ├─ package.json
+├─ LICENSE              # MIT 授權全文
 ├─ .env.example         # 環境設定範例
 ├─ .env                 # 本機設定（不進版控）
 ├─ guests.json          # 嘉賓名單
@@ -129,7 +157,13 @@ lucky-draw-app/
 ├─ results.json         # 抽獎進度與結果
 ├─ info.json            # 頁面標題設定
 ├─ .import-meta.json    # 最近匯入的 Excel／CSV 檔名
-├─ public/              # 前端頁面、樣式與程式
+├─ public/              # 前端頁面、樣式、程式與靜態檔
+│  ├─ index.html        # 頁面、工具列與「關於／使用條款」視窗
+│  ├─ app.js            # 前端流程、快捷鍵與關於視窗互動
+│  ├─ styles.css
+│  ├─ favicon.svg       # 網頁分頁圖示
+│  ├─ LICENSE           # 供線上直接查看的 MIT 授權全文
+│  └─ screenshots/      # README 用實際遊戲截圖
 └─ sample/              # 預設範例資料（名單與標題）
    ├─ guests.json
    ├─ prizes.json
@@ -240,6 +274,59 @@ CSV 注意事項：
    須按「完成」才確立最後的得獎者）。
 5. 全部完成後顯示「**抽獎已完成**」，可點擊「**匯出抽獎結果 Excel**」下載完整報表。
 
+### 畫面操作與快捷鍵
+
+| 控制項 | 說明 |
+| --- | --- |
+| 空白鍵 `Space` | 準備狀態開始抽獎；已抽出候選人時確認「抽下一份」或「完成」。 |
+| `Esc` | 關閉已開啟的抽獎結果抽屜、重置確認視窗、資料視窗或關於視窗。 |
+| 右上工具列「資料」 | 查看名單／獎品數量、匯入 Excel／CSV（正式版）。 |
+| 右上工具列「重置」 | 確認後清空抽獎結果。 |
+| 右上工具列 `ⓘ` | 開啟「關於」：作者、MIT 授權、使用條款、隱私及智慧財產權聲明。 |
+| 右下角「結果」 | 開啟獎項佇列與已抽出結果抽屜。 |
+| 底部「© 2026 kltso1212 · 關於／使用條款」 | 開啟同一個「關於」視窗。 |
+
+「關於」視窗開啟期間會暫停遊戲快捷鍵（`Space` 等），避免誤抽；可用「明白」、右上角 `×`、點擊背景或按 `Esc` 關閉，關閉後焦點會回到原本觸發的按鈕／連結，快捷鍵亦會恢復正常。
+
+## 關於／使用條款視窗
+
+本系統沒有獨立標題畫面，因此提供兩個入口：右上角工具列 `ⓘ` 及頁面底部「© 2026 kltso1212 · 關於／使用條款」。視窗內容包括：
+
+- **作者與版權**：`kltso1212`（© 2026），附 GitHub 與專案連結。
+- **授權**：MIT License 摘要，連結至專案根目錄的 `LICENSE`；可自由使用、修改、分享及商用，只須保留版權聲明與許可聲明。
+- **使用條款**：只供活動抽獎及娛樂用途，不涉及賭博或現金交易；獎品與活動規則由主辦方負責；系統按「現狀」提供，不附任何保證，亦不對任何損失負責；主辦方應自行核實及備份抽獎結果。
+- **隱私**：系統本身不設帳戶，也不加入廣告、分析或追蹤工具，亦不會將資料傳送給作者。
+  - **正式版**：嘉賓名單、獎品、抽獎結果及匯入檔名只儲存在你自行架設的伺服器，或部署平台（如 Vercel）的資料儲存空間（本專案使用私有 Vercel Blob）。部署平台可能按其政策保存一般存取紀錄。
+  - **Demo 版**：只使用範例名單／獎品，抽獎結果只儲存在目前瀏覽器的 `localStorage`。
+- **智慧財產權**：程式碼、介面設計、圖示及以 Web Audio 即時合成的音效由 `kltso1212` 原創；除另有註明外，本專案採用上述 MIT 授權。
+
+> 由於本專案採用 MIT 授權，App 內條款不加入「禁止複製」、「禁止商用」等限制；如日後更改授權，必須同時更新 `LICENSE`、README 及 App 內「關於」視窗。
+
+## 部署到 Vercel（正式版，雲端持久保存）
+
+Vercel Serverless Function 的檔案系統只有 `/tmp` 可寫，而且每次請求可能由不同實例處理，不能直接把 JSON 寫回專案目錄。本專案的正式版部署方式：
+
+1. 在 Vercel 建立專案並連結此 GitHub Repo（Root Directory 保持專案根目錄，Framework Preset 選 Other／No Framework）。
+2. 在 Vercel 建立一個 **Private Vercel Blob Store**，並連結到專案（Vercel CLI：`vercel storage create <store-name> --type blob --access private`，再執行 `vercel storage connect <store-name> --yes`）。
+3. 連結後 Vercel 會自動注入 `BLOB_STORE_ID` 等環境變數；無須手動設定任何金鑰。
+4. 重新部署（推送到 `main` 或執行 `vercel deploy --prod`）。
+
+運作方式：
+
+- `vercel.json` 把所有 `/api/*` 請求改寫到單一函式 `api/gateway.js`，再還原原始路徑交給 `server.js` 的 `handleRequest()`。
+- 每個 API 請求會先從私有 Blob 前綴 `lucky-draw-app/data/` 下載 `guests.json`、`prizes.json`、`results.json`、`info.json`、`.import-meta.json` 到 `/tmp/lucky-draw-data/`，執行原有邏輯，並在回應結束前把有變更的檔案上傳回 Blob。
+- 首次部署若 Blob 尚未有資料，`server.js` 會自動由打包的 `sample/` 補上預設名單、獎品及標題。
+- 本機執行 `npm start` 或 `node server.js` 時完全不會使用 Blob，繼續讀寫專案根目錄的 JSON 檔。
+- `.vercelignore` 會排除 `.env`、本機 JSON 資料檔與 `node_modules/`，避免把本機資料上傳到 Vercel。
+
+> 正式版網址是公開的，任何取得網址的人都可以操作抽獎、重置或匯入資料。正式活動前請先備份 `results.json`／匯出 Excel，或在 Vercel 開啟 Deployment Protection／密碼保護；亦可在自己的電腦或內網以 `npm start` 架設。
+
+本機模擬 Vercel 函式（如已安裝 Vercel CLI 並連結 Blob Store）：
+
+```bash
+vercel dev
+```
+
 ## GitHub Pages Demo 版
 
 此專案提供一個純靜態 Demo 版本，部署於 GitHub Pages，方便直接展示抽獎流程：
@@ -248,7 +335,9 @@ CSV 注意事項：
 - Demo 只使用 `sample/guests.json`、`sample/prizes.json`、`sample/info.json` 的預設嘉賓與獎品。
 - **不支援** Excel／CSV 匯入與匯出；資料管理視窗只顯示預設資料數量，不提供匯入按鈕。
 - 抽獎結果保存在目前瀏覽器的 `localStorage`，不影響正式資料；可按「重置」或左下角「清除 Demo 資料」重新示範。
+- Demo 同樣內建「關於／使用條款」視窗（工具列 `ⓘ` 及底部連結），內容與正式版一致。
 - 推送至 `main` 分支後，`.github/workflows/deploy-pages.yml` 會自動執行 `node scripts/build-demo.js` 並部署 `_site/` 到 GitHub Pages（需在 GitHub Repo 的 Settings → Pages → Source 選擇 **GitHub Actions**）。
+- 本機執行 `node scripts/build-demo.js` 會把 `public/`（含 `LICENSE`、`favicon.svg`、`screenshots/`）與 `demo/demo-shim.js`、`sample/` 資料組裝到 `_site/`。
 
 本機預覽 Demo：
 
@@ -258,7 +347,29 @@ node scripts/build-demo.js
 npx serve _site
 ```
 
-## License
+## 授權與使用條款
 
-本專案採用 [MIT License](LICENSE)。
+本專案採用 [MIT License](LICENSE)：歡迎自由使用、修改、分享及商用，只須保留版權聲明及許可聲明。授權全文亦隨前端放在 [`public/LICENSE`](public/LICENSE)，線上可經 `/LICENSE` 查看。
+
+- **作者**：`kltso1212`（[GitHub](https://github.com/kltso1212)）
+- **App 內聲明**：工具列 `ⓘ` 及頁面底部「© 2026 kltso1212 · 關於／使用條款」均可開啟「關於《年度晚宴抽獎系統》」視窗，內容包括：
+  - 作者及 © 2026 版權聲明
+  - MIT 授權摘要及 `LICENSE` 連結
+  - 使用條款：只供活動抽獎及娛樂用途、不涉及賭博或現金交易、按「現狀」提供、主辦方須自行核實及備份結果
+  - 隱私：正式版資料只存於自架伺服器或部署平台的資料儲存（Vercel Blob），Demo 版只存於瀏覽器 `localStorage`；系統不設帳戶、沒有廣告／分析／追蹤工具，也不把資料傳送給作者；部署平台可能保存一般存取紀錄
+  - 智慧財產權：程式碼、介面設計、圖示及 Web Audio 合成音效由作者原創，除另有註明外採用 MIT 授權
+- 因為採用 MIT 授權，App 內條款**沒有**也不應加入「禁止複製／禁止商用」等限制；如日後改用其他授權，必須同時更新 `LICENSE`、README 及 App 內「關於」視窗。
+
+![關於及使用條款視窗](public/screenshots/04-about.png)
+
+## 驗證清單（QA Checklist）
+
+1. 以 `npm start` 啟動本機正式版，確認首頁、名單、獎品與標題正常載入，沒有 console／HTTP 錯誤。
+2. 抽獎 → 重抽 → 抽下一份，確認得獎者寫入 `results.json`、不會重複中獎；完成全部獎項後可匯出 Excel。
+3. 匯入 Excel／CSV（嘉賓及獎品）後重新整理，確認資料及最近匯入檔名保留；重置後確認結果清空。
+4. Vercel 正式版重複以上流程，並在兩個瀏覽器分頁／裝置確認抽獎結果及匯入資料同步，重新整理後仍保留（Vercel Blob 持久化）。
+5. 靜態 Demo 版抽獎後重新整理結果仍在，清除 Demo 資料後可重新開始；不顯示匯入匯出按鈕。
+6. 點擊工具列 `ⓘ` 及底部「關於／使用條款」，確認關於視窗開啟、位於最上層、焦點在「明白」，可用「明白」／`×`／背景／`Esc` 關閉，焦點回到觸發按鈕；開啟期間 `Space` 不會觸發抽獎。
+7. 手機窄螢幕（約 390px）：工具列不被截斷、`ⓘ` 在可視範圍、關於視窗不超出畫面並可捲動。
+8. 檢查 `/styles.css`、`/app.js`、`/favicon.svg`、`/LICENSE`、`/screenshots/04-about.png` 均回傳 200，且沒有 404 或其他 4xx／5xx。
 

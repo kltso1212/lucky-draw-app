@@ -1,5 +1,6 @@
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { readXlsxFirstSheetFromBuffer, buildXlsxBuffer } = require('./xlsx-lite');
@@ -8,13 +9,17 @@ const ROOT_DIR = __dirname;
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const ENV_FILE = path.join(ROOT_DIR, '.env');
 
+// 資料檔目錄：本機預設為專案根目錄；Vercel 版指向 /tmp 再由 Blob 同步
+const IS_VERCEL = Boolean(process.env.VERCEL || process.env.BLOB_STORE_ID);
+const DATA_DIR = process.env.LUCKY_DRAW_DATA_DIR || (IS_VERCEL ? path.join(os.tmpdir(), 'lucky-draw-data') : ROOT_DIR);
+
 // --- JSON 資料檔（固定檔名，為系統唯一資料來源） ---
-const GUESTS_FILE = path.join(ROOT_DIR, 'guests.json');
-const PRIZES_FILE = path.join(ROOT_DIR, 'prizes.json');
-const RESULTS_FILE = path.join(ROOT_DIR, 'results.json');
+const GUESTS_FILE = path.join(DATA_DIR, 'guests.json');
+const PRIZES_FILE = path.join(DATA_DIR, 'prizes.json');
+const RESULTS_FILE = path.join(DATA_DIR, 'results.json');
 
 // 活動標題設定（顯示於瀏覽器標題與頁首）
-const INFO_FILE = path.join(ROOT_DIR, 'info.json');
+const INFO_FILE = path.join(DATA_DIR, 'info.json');
 
 // --- 預設範例（供 demo 使用，並在 JSON 檔遺失或為空時自動補回） ---
 const SAMPLE_DIR = path.join(ROOT_DIR, 'sample');
@@ -25,7 +30,7 @@ const DEFAULT_GUESTS_XLSX = path.join(SAMPLE_DIR, '嘉賓名單.xlsx');
 const DEFAULT_PRIZES_XLSX = path.join(SAMPLE_DIR, '獎品清單.xlsx');
 
 // 匯入來源檔名（僅供介面顯示，不影響資料內容）
-const IMPORT_META_FILE = path.join(ROOT_DIR, '.import-meta.json');
+const IMPORT_META_FILE = path.join(DATA_DIR, '.import-meta.json');
 
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
@@ -84,6 +89,7 @@ function findColumn(headers, exactPatterns, partialPatterns = []) {
 }
 
 function writeJsonAtomic(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const tempFile = `${filePath}.tmp`;
   fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), 'utf8');
   fs.renameSync(tempFile, filePath);
@@ -1051,7 +1057,7 @@ function serveStatic(req, res, urlPath) {
   fs.createReadStream(fullPath).pipe(res);
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const urlPath = urlObj.pathname;
 
@@ -1067,7 +1073,9 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 500, { error: err.message || '伺服器發生未知錯誤' });
     }
   }
-});
+}
+
+const server = http.createServer(handleRequest);
 
 function startServer(port) {
   server.once('error', (err) => {
@@ -1094,14 +1102,140 @@ if (require.main === module) {
   startServer(CONFIG_PORT);
 }
 
-module.exports = {
-  server,
-  buildAppState,
-  loadGuests,
-  loadPrizes,
-  loadResults,
-  loadInfo,
-  parseGuestsFromRows,
-  parsePrizesFromRows,
-  normalizeResultsData,
-};
+// --- Vercel 正式版部署支援 ---
+// Vercel 會將根目錄的 server.js 當作單一 Function 入口：所有請求都交由
+// 這裡匯出的 handler 處理。資料檔存於私有 Vercel Blob，每次 API 請求
+// 先下載到 /tmp、執行原有 server 邏輯、再將有變動的檔案上傳回 Blob。
+// 本機執行（npm start / node server.js）完全不會用到這段與 @vercel/blob。
+const VERCEL_DATA_FILES = ['guests.json', 'prizes.json', 'results.json', 'info.json', '.import-meta.json'];
+const VERCEL_BLOB_PREFIX = 'lucky-draw-app/data/';
+
+function isBlobStorageConfigured() {
+  return Boolean(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+function hashDataFile(filePath) {
+  try {
+    return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+  } catch (err) {
+    if (err && err.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
+function snapshotDataHashes() {
+  const hashes = {};
+  for (const name of VERCEL_DATA_FILES) {
+    hashes[name] = hashDataFile(path.join(DATA_DIR, name));
+  }
+  return hashes;
+}
+
+async function pullDataFromBlob() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const { get } = require('@vercel/blob');
+  await Promise.all(
+    VERCEL_DATA_FILES.map(async (name) => {
+      const localPath = path.join(DATA_DIR, name);
+      const result = await get(VERCEL_BLOB_PREFIX + name, { access: 'private', useCache: false });
+      if (!result || !result.stream) {
+        fs.rmSync(localPath, { force: true });
+        return;
+      }
+      const buffer = Buffer.from(await new Response(result.stream).arrayBuffer());
+      const tempPath = `${localPath}.${process.pid}.tmp`;
+      fs.writeFileSync(tempPath, buffer);
+      fs.renameSync(tempPath, localPath);
+    })
+  );
+}
+
+async function pushDataChangesToBlob(beforeHashes) {
+  const afterHashes = snapshotDataHashes();
+  const { put } = require('@vercel/blob');
+  for (const name of VERCEL_DATA_FILES) {
+    if (!afterHashes[name] || afterHashes[name] === beforeHashes[name]) continue;
+    const content = fs.readFileSync(path.join(DATA_DIR, name), 'utf8');
+    await put(VERCEL_BLOB_PREFIX + name, content, {
+      access: 'private',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: 'application/json; charset=utf-8',
+    });
+  }
+}
+
+async function vercelHandler(req, res) {
+  let urlPath = '/';
+  try {
+    urlPath = new URL(req.url, `http://${req.headers.host || 'localhost'}`).pathname;
+  } catch (_) {}
+
+  if (!urlPath.startsWith('/api/') || !isBlobStorageConfigured()) {
+    await handleRequest(req, res);
+    return;
+  }
+
+  let beforeHashes;
+  try {
+    await pullDataFromBlob();
+    beforeHashes = snapshotDataHashes();
+  } catch (err) {
+    console.error('[Vercel Blob] 讀取資料失敗：', err);
+    if (!res.headersSent) {
+      res.writeHead(500, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end(JSON.stringify({ error: `無法讀取雲端資料儲存：${err.message}` }));
+    }
+    return;
+  }
+
+  const originalEnd = res.end.bind(res);
+  let endPromise = null;
+
+  res.end = function patchedEnd(chunk, encoding, cb) {
+    if (typeof encoding === 'function') {
+      cb = encoding;
+      encoding = undefined;
+    }
+    if (!endPromise) {
+      endPromise = (async () => {
+        try {
+          await pushDataChangesToBlob(beforeHashes);
+        } catch (err) {
+          console.error('[Vercel Blob] 寫入資料失敗：', err);
+        }
+        await new Promise((resolve) => {
+          const done = () => {
+            if (typeof cb === 'function') cb();
+            resolve();
+          };
+          if (chunk === undefined) {
+            originalEnd(done);
+          } else {
+            originalEnd(chunk, encoding, done);
+          }
+        });
+      })();
+    }
+    return res;
+  };
+
+  await handleRequest(req, res);
+  if (endPromise) await endPromise;
+}
+
+vercelHandler.server = server;
+vercelHandler.handleRequest = handleRequest;
+vercelHandler.buildAppState = buildAppState;
+vercelHandler.loadGuests = loadGuests;
+vercelHandler.loadPrizes = loadPrizes;
+vercelHandler.loadResults = loadResults;
+vercelHandler.loadInfo = loadInfo;
+vercelHandler.parseGuestsFromRows = parseGuestsFromRows;
+vercelHandler.parsePrizesFromRows = parsePrizesFromRows;
+vercelHandler.normalizeResultsData = normalizeResultsData;
+
+module.exports = vercelHandler;

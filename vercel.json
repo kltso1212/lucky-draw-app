@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "functions": {
+    "api/gateway.js": {
+      "includeFiles": "{sample,public}/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:path((?!gateway).*)",
+      "destination": "/api/gateway?__path=:path"
+    }
+  ]
+}

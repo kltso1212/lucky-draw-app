@@ -1,0 +1,14 @@
+# 本機資料與環境設定（正式版資料存放在 Vercel Blob）
+.env
+.env.*
+.import-meta.json
+/guests.json
+/prizes.json
+/results.json
+/info.json
+
+# 產物與本機檔案
+_site/
+node_modules/
+.vercel/
+repomix-output.xml

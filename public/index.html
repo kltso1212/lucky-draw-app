@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>抽獎系統</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -69,6 +70,14 @@
             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
           </svg>
           <span>重置</span>
+        </button>
+
+        <button type="button" class="icon-btn icon-btn-subtle icon-only" id="btn-about" title="關於／使用條款" aria-label="關於／使用條款">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="11" x2="12" y2="16"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
         </button>
       </div>
     </div>
@@ -170,6 +179,12 @@
     </section>
   </main>
 
+  <footer class="site-footer">
+    <span>© 2026 kltso1212</span>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="text-link-btn" id="btn-about-footer">關於／使用條款</button>
+  </footer>
+
   <!-- Slide-over Drawer for Prize Queue & Results -->
   <div id="drawer-backdrop" class="backdrop hidden"></div>
   <aside id="drawer" class="drawer hidden" aria-label="獎品與中獎紀錄">
@@ -237,6 +252,55 @@
 
     <div class="modal-actions">
       <button type="button" class="btn btn-secondary" id="btn-data-close">關閉</button>
+    </div>
+  </div>
+
+  <!-- About / Terms Modal -->
+  <div id="about-backdrop" class="backdrop about-backdrop hidden"></div>
+  <div id="about-modal" class="modal about-modal hidden" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="about-header">
+      <h3 id="about-title">關於《年度晚宴抽獎系統》</h3>
+      <button type="button" class="close-btn" id="btn-about-close" aria-label="關閉" title="關閉">✕</button>
+    </div>
+    <div class="about-body">
+      <div class="about-author">
+        <div class="about-author-mark" aria-hidden="true">抽</div>
+        <div>
+          <div class="about-author-name">kltso1212 <span class="about-copy">© 2026</span></div>
+          <div class="about-author-links">
+            <a href="https://github.com/kltso1212" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/kltso1212/lucky-draw-app" target="_blank" rel="noopener noreferrer">原始碼</a>
+          </div>
+        </div>
+      </div>
+
+      <section class="about-section">
+        <h3>授權</h3>
+        <p>本專案以 <a href="https://github.com/kltso1212/lucky-draw-app/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a> 授權，歡迎自由使用、修改及分享，只須保留版權聲明及許可聲明。</p>
+      </section>
+
+      <section class="about-section">
+        <h3>使用條款</h3>
+        <ul>
+          <li>本系統供活動抽獎及娛樂用途，不涉及任何賭博或現金交易；獎品安排及活動規則由活動主辦方自行負責。</li>
+          <li>本系統按「現狀」提供，不附任何明示或暗示保證；作者不對因使用本系統而導致的任何損失負責。</li>
+          <li>抽獎結果由隨機程式產生，活動主辦方應自行核實得獎名單並備份抽獎結果。</li>
+        </ul>
+      </section>
+
+      <section class="about-section">
+        <h3>隱私</h3>
+        <p>本系統本身不設帳戶、不加入廣告、分析或追蹤工具，亦不會將資料傳送給作者。正式版的嘉賓名單、獎品及抽獎結果只儲存在你自行架設的伺服器或部署平台（如 Vercel）的資料儲存空間；Demo 版則只儲存在目前瀏覽器的 localStorage。部署平台可能按其政策保存一般存取紀錄。</p>
+      </section>
+
+      <section class="about-section">
+        <h3>智慧財產權</h3>
+        <p>程式碼、介面設計、圖示及以 Web Audio 即時合成的音效由 kltso1212 原創；除另有註明外，本專案採用上述 MIT 授權。</p>
+      </section>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="btn-about-ok">明白</button>
     </div>
   </div>
 
