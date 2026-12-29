@@ -4,16 +4,11 @@
 
 ## 網上體驗
 
-👉 **[立即開啟正式版：https://lucky-draw-app-pearl.vercel.app/](https://lucky-draw-app-pearl.vercel.app/)**
+👉 **[立即開啟 Demo：https://kltso1212.github.io/lucky-draw-app/](https://kltso1212.github.io/lucky-draw-app/)**
 
-- **正式版（Vercel + Vercel Blob 私有雲端儲存）**：<https://lucky-draw-app-pearl.vercel.app/>
-  - 完整支援 Excel／CSV 匯入、結果匯出 Excel，資料由 Vercel Blob 持久保存，不同裝置看到同一份抽獎狀態。
 - **靜態 Demo 版（GitHub Pages + 瀏覽器 localStorage）**：<https://kltso1212.github.io/lucky-draw-app/>
-  - 只使用範例資料、結果保存在目前瀏覽器，不支援匯入匯出，適合展示介面與流程。
-
-兩個版本都不需要安裝，用瀏覽器打開即可使用。
-
-> ⚠️ 正式版是公開網址；任何取得網址的人都可以操作抽獎、重置或匯入資料。如用於非公開活動，請在 Vercel 專案開啟 Deployment Protection／密碼保護，或改為在自己電腦或內網以 `npm start` 架設。
+  - 只使用範例資料、結果保存在目前瀏覽器，不支援匯入匯出，適合展示介面與流程，不用安裝即可開啟。
+- **正式版（本機 Node.js 伺服器）**：原始碼包含完整正式版，可依下方「安裝與啟動」在自己電腦或內網執行 `npm start`；亦可自行部署到 Vercel 並使用私有 Vercel Blob 持久保存（見「部署到 Vercel」章節）。目前不提供公開託管的正式版網址。
 
 ## 遊戲截圖
 
@@ -302,7 +297,9 @@ CSV 注意事項：
 
 > 由於本專案採用 MIT 授權，App 內條款不加入「禁止複製」、「禁止商用」等限制；如日後更改授權，必須同時更新 `LICENSE`、README 及 App 內「關於」視窗。
 
-## 部署到 Vercel（正式版，雲端持久保存）
+## 部署到 Vercel（可選：正式版，雲端持久保存）
+
+> 目前本專案只公開 GitHub Pages Demo；以下為可選的自架正式版步驟，需使用你自己的 Vercel 帳戶及私有 Blob store。
 
 Vercel Serverless Function 的檔案系統只有 `/tmp` 可寫，而且每次請求可能由不同實例處理，不能直接把 JSON 寫回專案目錄。本專案的正式版部署方式：
 
