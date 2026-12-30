@@ -1,5 +1,7 @@
 # 年度晚宴抽獎系統
 
+> **Over-engineered by The Padding Bits**
+
 以 Node.js 開發的年度晚宴抽獎系統，使用 JSON 儲存名單、獎品與抽獎結果，不需要資料庫。本機版不依賴第三方套件；Vercel 正式版只額外使用 `@vercel/blob` 作雲端資料儲存。
 
 ## 網上體驗
@@ -15,10 +17,10 @@
 | 準備抽獎 | 抽出得獎者 |
 | --- | --- |
 | ![準備抽獎](public/screenshots/01-ready.png) | ![抽出得獎者](public/screenshots/02-revealed.png) |
-| **全部獎項完成** | **關於／使用條款視窗** |
-| ![全部獎項完成](public/screenshots/03-completed.png) | ![關於視窗](public/screenshots/04-about.png) |
+| **全部獎項完成** | |
+| ![全部獎項完成](public/screenshots/03-completed.png) | |
 
-截圖以本機 Chrome 實際操作擷取（1440×900）；「關於」視窗同時支援手機窄螢幕（約 390px）捲動顯示。
+截圖以本機 Chrome 實際操作擷取（1440×900），只展示遊戲介面；「關於」視窗同時支援手機窄螢幕（約 390px）捲動顯示，不另附截圖。
 
 ## 系統需求
 
@@ -144,7 +146,7 @@ lucky-draw-app/
 ├─ .vercelignore        # 避免把本機資料檔帶上 Vercel
 ├─ xlsx-lite.js         # Excel 讀寫工具
 ├─ package.json
-├─ LICENSE              # MIT 授權全文
+├─ LICENSE              # MIT 授權全文（The Padding Bits）
 ├─ .env.example         # 環境設定範例
 ├─ .env                 # 本機設定（不進版控）
 ├─ guests.json          # 嘉賓名單
@@ -158,7 +160,7 @@ lucky-draw-app/
 │  ├─ styles.css
 │  ├─ favicon.svg       # 網頁分頁圖示
 │  ├─ LICENSE           # 供線上直接查看的 MIT 授權全文
-│  └─ screenshots/      # README 用實際遊戲截圖
+│  └─ screenshots/      # README 用實際遊戲截圖（只含遊戲介面）
 └─ sample/              # 預設範例資料（名單與標題）
    ├─ guests.json
    ├─ prizes.json
@@ -279,21 +281,21 @@ CSV 注意事項：
 | 右上工具列「重置」 | 確認後清空抽獎結果。 |
 | 右上工具列 `ⓘ` | 開啟「關於」：作者、MIT 授權、使用條款、隱私及智慧財產權聲明。 |
 | 右下角「結果」 | 開啟獎項佇列與已抽出結果抽屜。 |
-| 底部「© 2026 kltso1212 · 關於／使用條款」 | 開啟同一個「關於」視窗。 |
+| 底部「Over-engineered by The Padding Bits © 2026 · MIT License · 關於／使用條款」 | 查看 MIT 授權全文或開啟「關於」視窗。 |
 
 「關於」視窗開啟期間會暫停遊戲快捷鍵（`Space` 等），避免誤抽；可用「明白」、右上角 `×`、點擊背景或按 `Esc` 關閉，關閉後焦點會回到原本觸發的按鈕／連結，快捷鍵亦會恢復正常。
 
 ## 關於／使用條款視窗
 
-本系統沒有獨立標題畫面，因此提供兩個入口：右上角工具列 `ⓘ` 及頁面底部「© 2026 kltso1212 · 關於／使用條款」。視窗內容包括：
+本系統沒有獨立標題畫面，因此提供兩個入口：右上角工具列 `ⓘ` 及頁面底部「Over-engineered by The Padding Bits © 2026 · MIT License · 關於／使用條款」。視窗內容包括：
 
-- **作者與版權**：`kltso1212`（© 2026），附 GitHub 與專案連結。
+- **作者與版權**：`The Padding Bits`（[GitHub](https://github.com/the-padding-bits)）© 2026，附原始碼連結。
 - **授權**：MIT License 摘要，連結至專案根目錄的 `LICENSE`；可自由使用、修改、分享及商用，只須保留版權聲明與許可聲明。
 - **使用條款**：只供活動抽獎及娛樂用途，不涉及賭博或現金交易；獎品與活動規則由主辦方負責；系統按「現狀」提供，不附任何保證，亦不對任何損失負責；主辦方應自行核實及備份抽獎結果。
 - **隱私**：系統本身不設帳戶，也不加入廣告、分析或追蹤工具，亦不會將資料傳送給作者。
   - **正式版**：嘉賓名單、獎品、抽獎結果及匯入檔名只儲存在你自行架設的伺服器，或部署平台（如 Vercel）的資料儲存空間（本專案使用私有 Vercel Blob）。部署平台可能按其政策保存一般存取紀錄。
   - **Demo 版**：只使用範例名單／獎品，抽獎結果只儲存在目前瀏覽器的 `localStorage`。
-- **智慧財產權**：程式碼、介面設計、圖示及以 Web Audio 即時合成的音效由 `kltso1212` 原創；除另有註明外，本專案採用上述 MIT 授權。
+- **智慧財產權**：程式碼、介面設計、圖示及以 Web Audio 即時合成的音效由 The Padding Bits 原創；除另有註明外，本專案採用上述 MIT 授權。
 
 > 由於本專案採用 MIT 授權，App 內條款不加入「禁止複製」、「禁止商用」等限制；如日後更改授權，必須同時更新 `LICENSE`、README 及 App 內「關於」視窗。
 
@@ -348,15 +350,13 @@ npx serve _site
 
 本專案採用 [MIT License](LICENSE)：歡迎自由使用、修改、分享及商用，只須保留版權聲明及許可聲明。授權全文亦隨前端放在 [`public/LICENSE`](public/LICENSE)，線上可經 `/LICENSE` 查看。
 
-- **作者**：`kltso1212`（[GitHub](https://github.com/kltso1212)）
-- **App 內聲明**：工具列 `ⓘ` 及頁面底部「© 2026 kltso1212 · 關於／使用條款」均可開啟「關於《年度晚宴抽獎系統》」視窗，內容包括：
-  - 作者及 © 2026 版權聲明
+- **作者**：[The Padding Bits](https://github.com/the-padding-bits)
+- **App 內聲明**：工具列 `ⓘ` 及頁面底部「關於／使用條款」均可開啟「關於《年度晚宴抽獎系統》」視窗，內容包括：
+  - 作者 The Padding Bits 及 © 2026 版權聲明
   - MIT 授權摘要及 `LICENSE` 連結
   - 使用條款：只供活動抽獎及娛樂用途、不涉及賭博或現金交易、按「現狀」提供、主辦方須自行核實及備份結果
   - 隱私：正式版資料只存於自架伺服器或部署平台的資料儲存（Vercel Blob），Demo 版只存於瀏覽器 `localStorage`；系統不設帳戶、沒有廣告／分析／追蹤工具，也不把資料傳送給作者；部署平台可能保存一般存取紀錄
-  - 智慧財產權：程式碼、介面設計、圖示及 Web Audio 合成音效由作者原創，除另有註明外採用 MIT 授權
-
-![關於及使用條款視窗](public/screenshots/04-about.png)
+  - 智慧財產權：程式碼、介面設計、圖示及 Web Audio 合成音效由 The Padding Bits 原創，除另有註明外採用 MIT 授權
 
 ## 驗證清單（QA Checklist）
 
@@ -365,7 +365,7 @@ npx serve _site
 3. 匯入 Excel／CSV（嘉賓及獎品）後重新整理，確認資料及最近匯入檔名保留；重置後確認結果清空。
 4. Vercel 正式版重複以上流程，並在兩個瀏覽器分頁／裝置確認抽獎結果及匯入資料同步，重新整理後仍保留（Vercel Blob 持久化）。
 5. 靜態 Demo 版抽獎後重新整理結果仍在，清除 Demo 資料後可重新開始；不顯示匯入匯出按鈕。
-6. 點擊工具列 `ⓘ` 及底部「關於／使用條款」，確認關於視窗開啟、位於最上層、焦點在「明白」，可用「明白」／`×`／背景／`Esc` 關閉，焦點回到觸發按鈕；開啟期間 `Space` 不會觸發抽獎。
-7. 手機窄螢幕（約 390px）：工具列不被截斷、`ⓘ` 在可視範圍、關於視窗不超出畫面並可捲動。
-8. 檢查 `/styles.css`、`/app.js`、`/favicon.svg`、`/LICENSE`、`/screenshots/04-about.png` 均回傳 200，且沒有 404 或其他 4xx／5xx。
+6. 檢查頁尾顯示 `Over-engineered by The Padding Bits © 2026`，並點擊工具列 `ⓘ`、底部「關於／使用條款」及 `MIT License` 連結；確認關於視窗的作者 `The Padding Bits`、credit 行及 © 2026 正確，視窗位於最上層、焦點在「明白」，可用「明白」／`×`／背景／`Esc` 關閉，焦點回到觸發按鈕；開啟期間 `Space` 不會觸發抽獎。
+7. 手機窄螢幕（約 390px）：工具列與頁尾不被截斷或重疊、`ⓘ` 在可視範圍、關於視窗不超出畫面並可捲動。
+8. 檢查 `/styles.css`、`/app.js`、`/favicon.svg`、`/LICENSE`、`/screenshots/01-ready.png`、`/screenshots/03-completed.png` 均回傳 200，且沒有 404 或其他 4xx／5xx；README 所有圖片連結均存在。
 

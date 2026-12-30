@@ -889,11 +889,14 @@ body {
   position: relative;
   z-index: 5;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px 6px;
   padding: 0 18px 18px;
   font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
   color: var(--text-muted);
 }
 
@@ -989,11 +992,20 @@ body {
   color: var(--gold-300);
 }
 
+.about-credit {
+  margin-top: 2px;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gold-300);
+}
+
 .about-author-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 4px 6px;
+  margin-top: 3px;
   font-size: 12px;
   color: var(--text-muted);
 }

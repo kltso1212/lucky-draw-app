@@ -532,6 +532,9 @@
 
     const style = document.createElement('style');
     style.textContent = `
+      .site-footer {
+        padding-bottom: 60px;
+      }
       .demo-badge {
         position: fixed;
         left: 14px;
